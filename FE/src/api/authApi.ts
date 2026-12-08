@@ -15,7 +15,7 @@ export const authApi = {
     try {
       await http.post<void>("auth/logout", {});
     } finally {
-      // JWT stateless có thể vẫn hợp lệ phía server nếu backend không triển khai blacklist.
+      // Xóa thông tin đăng nhập phía client kể cả khi request logout gặp lỗi.
       tokenStorage.clear();
     }
   },

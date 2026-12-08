@@ -1,17 +1,21 @@
-import type { Book } from "./book";
-
 export interface CartItem {
   id: number;
-  book: Pick<Book, "id" | "title" | "author" | "price" | "stock" | "is_active">;
+  book: number;
+  book_title: string;
+  book_author: string;
+  book_price: string;
+  book_stock: number;
   quantity: number;
-  unit_price: string;
   subtotal: string;
 }
 
 export interface Cart {
   id: number;
   items: CartItem[];
+  total_quantity: number;
   total_price: string;
+  created_at: string;
+  updated_at: string;
 }
 
 export interface AddCartItemPayload {
@@ -21,12 +25,4 @@ export interface AddCartItemPayload {
 
 export interface UpdateCartItemPayload {
   quantity: number;
-}
-
-export interface CartItemMutationResponse {
-  id: number;
-  book_id: number;
-  quantity: number;
-  unit_price: string;
-  subtotal: string;
 }

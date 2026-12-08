@@ -10,5 +10,5 @@ export const orderApi = {
     return http.get<PaginatedResponse<OrderSummary>>(`orders/?${query.toString()}`);
   },
   detail: (id: number) => http.get<OrderDetail>(`orders/${id}/`),
-  cancel: (id: number) => http.post<{ id: number; status: "CANCELED"; message: string }>(`orders/${id}/cancel/`, {}),
+  cancel: (id: number) => http.post<OrderDetail>(`orders/${id}/cancel/`, {}),
 };

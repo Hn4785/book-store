@@ -22,11 +22,23 @@ function buildUrl(path: string): string {
 function extractMessage(body: ApiErrorBody | undefined, status: number): string {
   if (body?.message && typeof body.message === "string") return body.message;
   if (body?.detail && typeof body.detail === "string") return body.detail;
-  if (body?.fields) {
-    const first = Object.values(body.fields)[0];
+
+  const fieldErrors =
+    body?.fields ??
+    (body
+      ? Object.fromEntries(
+          Object.entries(body).filter(
+            ([key]) => !["code", "error", "message", "detail"].includes(key),
+          ),
+        )
+      : undefined);
+
+  if (fieldErrors) {
+    const first = Object.values(fieldErrors)[0];
     if (Array.isArray(first)) return first[0] || "Dữ liệu không hợp lệ.";
     if (typeof first === "string") return first;
   }
+
   if (status === 401) return "Phiên đăng nhập không hợp lệ hoặc đã hết hạn.";
   if (status === 403) return "Bạn không có quyền thực hiện thao tác này.";
   if (status === 404) return "Không tìm thấy dữ liệu yêu cầu.";

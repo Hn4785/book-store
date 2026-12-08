@@ -25,7 +25,7 @@ export default function CheckoutPage() {
     {error && <div className="alert alert-error" role="alert">{error}</div>}
     <div className="field"><label htmlFor="shipping_name">Tên người nhận</label><input id="shipping_name" required minLength={2} maxLength={100} value={shipping_name} onChange={e => setName(e.target.value)} /></div>
     <div className="field"><label htmlFor="shipping_phone">Số điện thoại</label><input id="shipping_phone" required minLength={8} maxLength={15} pattern="^\+?[0-9]{8,14}$" title="Nhập 8–15 chữ số, có thể có dấu + ở đầu" value={shipping_phone} onChange={e => setPhone(e.target.value)} /></div>
-    <div className="field"><label htmlFor="shipping_address">Địa chỉ nhận hàng</label><textarea id="shipping_address" required minLength={5} maxLength={255} value={shipping_address} onChange={e => setAddress(e.target.value)} /></div>
+    <div className="field"><label htmlFor="shipping_address">Địa chỉ nhận hàng</label><textarea id="shipping_address" required minLength={5} maxLength={300} value={shipping_address} onChange={e => setAddress(e.target.value)} /></div>
     <p className="muted">Giá và tồn kho sẽ được backend kiểm tra lại khi tạo đơn.</p>
     <button className="btn btn-primary form-submit" disabled={busy}>{busy ? "Đang tạo đơn..." : "Xác nhận đặt hàng"}</button><Link className="back-link centered" to="/cart">Quay lại giỏ hàng</Link>
   </form></div></section>;
