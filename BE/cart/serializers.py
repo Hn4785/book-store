@@ -1,6 +1,6 @@
 
 from rest_framework import serializers
-
+from decimal import Decimal
 from books.models import Book
 from .models import Cart, CartItem
 
@@ -20,6 +20,7 @@ class CartItemSerializer(serializers.ModelSerializer):
         decimal_places=2,
         read_only=True,
     )
+    book_stock = serializers.IntegerField(source="book.stock", read_only=True)
     subtotal = serializers.SerializerMethodField()
 
     class Meta:
@@ -30,6 +31,7 @@ class CartItemSerializer(serializers.ModelSerializer):
             "book_title",
             "book_author",
             "book_price",
+            "book_stock",
             "quantity",
             "subtotal",
         ]
@@ -38,6 +40,7 @@ class CartItemSerializer(serializers.ModelSerializer):
             "book_title",
             "book_author",
             "book_price",
+            "book_stock",
             "subtotal",
         ]
 
@@ -52,29 +55,23 @@ class CartSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Cart
-        fields = [
-            "id",
-            "items",
-            "total_quantity",
-            "total_price",
-            "created_at",
-            "updated_at",
-        ]
+        fields = ["id", "items", "total_quantity", "total_price", "created_at", "updated_at"]
 
     def get_total_quantity(self, obj):
         return sum(item.quantity for item in obj.items.all())
 
-    #bug
     def get_total_price(self, obj):
         return sum(
-        (item.book.price for item in obj.items.all()),
-            start=0
+            (
+                item.book.price * item.quantity
+                for item in obj.items.all()
+            ),
+            start=Decimal("0.00"),
         )
-
 
 class AddCartItemSerializer(serializers.Serializer):
     book_id = serializers.IntegerField(min_value=1)
-    quantity = serializers.IntegerField(default=1) #bug
+    quantity = serializers.IntegerField(min_value=1, default=1)
 
     def validate_book_id(self, value):
         try:

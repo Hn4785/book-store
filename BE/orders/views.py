@@ -13,7 +13,7 @@ from .models import Order, OrderItem
 from .serializers import (CheckoutSerializer, OrderSerializer, AdminOrderStatusSerializer,)
 from .services import checkout
 
-from accounts.permissions import IsAdminRole
+from accounts.permissions import IsAdminRole, IsCustomerRole
 from .serializers import AdminOrderStatusSerializer
 from rest_framework.pagination import PageNumberPagination
 
@@ -22,7 +22,7 @@ class OrderPagination(PageNumberPagination):
     page_size_query_param = "page_size"
     max_page_size = 100
 class CheckoutView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsCustomerRole]
 
     def post(self, request):
         serializer = CheckoutSerializer(data=request.data)
@@ -40,7 +40,7 @@ class CheckoutView(APIView):
 
 
 class OrderListView(generics.ListAPIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsCustomerRole]
     serializer_class = OrderSerializer
     pagination_class = OrderPagination
 
@@ -51,9 +51,17 @@ class OrderListView(generics.ListAPIView):
             .order_by("-created_at", "-id")
         )
 
+class AdminOrderListView(generics.ListAPIView):
+    permission_classes = [IsAdminRole]
+    serializer_class = OrderSerializer
+    pagination_class = OrderPagination
+    queryset = Order.objects.all().prefetch_related("items").order_by(
+        "-created_at",
+        "-id",
+    )
 
 class OrderDetailView(generics.RetrieveAPIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsCustomerRole]
     serializer_class = OrderSerializer
 
     def get_queryset(self):
@@ -64,7 +72,7 @@ class OrderDetailView(generics.RetrieveAPIView):
 
 
 class CancelOrderView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsCustomerRole]
 
     def post(self, request, pk):
         with transaction.atomic():
@@ -112,10 +120,8 @@ class CancelOrderView(APIView):
             status=status.HTTP_200_OK,
         )
 
-
-
 class AdminOrderStatusUpdateView(APIView):
-    permission_classes = [IsAuthenticated] #bug
+    permission_classes = [IsAdminRole]
 
     ALLOWED_TRANSITIONS = {
         Order.Status.PENDING: {

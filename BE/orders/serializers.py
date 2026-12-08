@@ -1,13 +1,14 @@
 
 from rest_framework import serializers
+import re
 
 from .models import Order, OrderItem
 
 
 class CheckoutSerializer(serializers.Serializer):
-    shipping_name = serializers.CharField(max_length=255)
+    shipping_name = serializers.CharField(max_length=100)
     shipping_phone = serializers.CharField(max_length=20)
-    shipping_address = serializers.CharField()
+    shipping_address = serializers.CharField(max_length=300)
 
     def validate_shipping_name(self, value):
         value = value.strip()
@@ -17,14 +18,14 @@ class CheckoutSerializer(serializers.Serializer):
 
     def validate_shipping_phone(self, value):
         value = value.strip()
-        if not value:
-            raise serializers.ValidationError("Số điện thoại không được để trống.")
+        if not re.fullmatch(r"\+?[0-9]{8,14}", value):
+            raise serializers.ValidationError("Số điện thoại phải gồm 8-14 chữ số, có thể bắt đầu bằng dấu +.")
         return value
 
     def validate_shipping_address(self, value):
         value = value.strip()
-        if not value:
-            raise serializers.ValidationError("Địa chỉ giao hàng không được để trống.")
+        if len(value) < 5:
+            raise serializers.ValidationError("Địa chỉ giao hàng phải có ít nhất 5 ký tự.")
         return value
 
 

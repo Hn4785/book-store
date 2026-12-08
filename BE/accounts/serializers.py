@@ -1,5 +1,8 @@
+from django.contrib.auth.password_validation import validate_password as django_validate_password
+from django.core.exceptions import ValidationError as DjangoValidationError
 import re
 
+from django.db.models import Q
 from rest_framework import serializers
 from rest_framework.exceptions import APIException
 
@@ -24,7 +27,7 @@ class RegisterSerializer(serializers.ModelSerializer):
         trim_whitespace=False,
     )
 
-    email = serializers.CharField(
+    email = serializers.EmailField(
         trim_whitespace=True,
     )
 
@@ -33,6 +36,13 @@ class RegisterSerializer(serializers.ModelSerializer):
         trim_whitespace=False,
     )
 
+    def validate_password(self, value):
+        try:
+            django_validate_password(value)
+        except DjangoValidationError as exc:
+            raise serializers.ValidationError(list(exc.messages))
+
+        return value
     class Meta:
         model = User
         fields = ["id", "username", "email", "password"]
@@ -87,25 +97,29 @@ class InvalidCredentials(APIException):
 
 
 class LoginSerializer(serializers.Serializer):
-    """Serializer đăng nhập bằng email và mật khẩu."""
+    """Đăng nhập bằng email hoặc username và mật khẩu."""
 
-    email = serializers.CharField(trim_whitespace=True) #bug
+    identifier = serializers.CharField(required=False, trim_whitespace=True)
+    # Tương thích với các client cũ đang gửi trường email.
+    email = serializers.CharField(required=False, trim_whitespace=True)
     password = serializers.CharField(
         write_only=True,
         trim_whitespace=False,
     )
 
     def validate(self, attrs):
-        email = attrs["email"].strip().lower()
+        identifier = (attrs.get("identifier") or attrs.get("email") or "").strip()
         password = attrs["password"]
 
-        user = User.objects.filter(email__iexact=email).first()
+        if not identifier:
+            raise serializers.ValidationError({"identifier": "Hãy nhập email hoặc username."})
+
+        user = User.objects.filter(
+            Q(email__iexact=identifier) | Q(username__iexact=identifier)
+        ).first()
 
         # Không tiết lộ email có tồn tại hay không.
-        if user is None: #bug
-            raise InvalidCredentials()
-
-        if not user.is_active:
+        if user is None or not user.is_active or not user.check_password(password):
             raise InvalidCredentials()
 
         attrs["user"] = user

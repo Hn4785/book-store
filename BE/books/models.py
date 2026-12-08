@@ -4,8 +4,8 @@ from django.core.validators import MinValueValidator
 
 
 class Book(models.Model):
-    title = models.CharField(max_length=255)
-    author = models.CharField(max_length=255)
+    title = models.CharField(max_length=200)
+    author = models.CharField(max_length=150)
     description = models.TextField(blank=True, default="")
     price = models.DecimalField(
         max_digits=12,
@@ -23,6 +23,10 @@ class Book(models.Model):
             models.CheckConstraint(
                 condition=models.Q(price__gte=0),
                 name="books_price_nonnegative",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(stock__gte=0),
+                name="books_stock_nonnegative",
             ),
         ]
 

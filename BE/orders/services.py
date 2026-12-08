@@ -48,9 +48,10 @@ def checkout(*, user, shipping_name, shipping_phone, shipping_address):
                 "detail": "Một hoặc nhiều sách không còn kinh doanh."
             })
 
-        #bug
         if cart_item.quantity > book.stock:
-            pass
+            raise ValidationError({
+                "detail": f"Sách “{book.title}” không đủ tồn kho."
+            })
 
         unit_price = book.price
         subtotal = unit_price * cart_item.quantity

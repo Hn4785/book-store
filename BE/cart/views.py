@@ -1,7 +1,7 @@
 
 from django.db import transaction
 from rest_framework import generics, status
-from rest_framework.permissions import IsAuthenticated
+from accounts.permissions import IsCustomerRole
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -11,7 +11,7 @@ from .serializers import (CartSerializer, AddCartItemSerializer, CartItemSeriali
 
 
 class CartView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsCustomerRole]
 
     def get(self, request):
         cart, _ = Cart.objects.get_or_create(user=request.user)
@@ -20,7 +20,7 @@ class CartView(APIView):
 
 
 class AddCartItemView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsCustomerRole]
 
     def post(self, request):
         serializer = AddCartItemSerializer(data=request.data)
@@ -75,7 +75,7 @@ class AddCartItemView(APIView):
 
 
 class UpdateCartItemView(generics.UpdateAPIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsCustomerRole]
     http_method_names = ["patch", "head", "options"]
 
     def get_queryset(self):
@@ -90,10 +90,11 @@ class UpdateCartItemView(generics.UpdateAPIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        #if quantity < 1:
-            #return Response(
-                #{"quantity": "Số lượng phải lớn hơn hoặc bằng 1."},
-                #status=status.HTTP_400_BAD_REQUEST,)
+        if quantity < 1:
+            return Response(
+                {"quantity": "Số lượng phải lớn hơn hoặc bằng 1."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
 
         with transaction.atomic():
             item = self.get_queryset().select_for_update().filter(
@@ -114,10 +115,11 @@ class UpdateCartItemView(generics.UpdateAPIView):
                     status=status.HTTP_400_BAD_REQUEST,
                 )
 
-            #if quantity > book.stock:
-                #return Response(
-                    #{"quantity": "Số lượng yêu cầu vượt quá tồn kho."},
-                    #status=status.HTTP_400_BAD_REQUEST,)
+            if quantity > book.stock:
+                return Response(
+                    {"quantity": "Số lượng yêu cầu vượt quá tồn kho."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
 
             item.quantity = quantity
             item.save(update_fields=["quantity", "updated_at"])
@@ -129,7 +131,7 @@ class UpdateCartItemView(generics.UpdateAPIView):
 
 
 class RemoveCartItemView(generics.DestroyAPIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsCustomerRole]
 
     def get_queryset(self):
         return CartItem.objects.filter(cart__user=self.request.user)

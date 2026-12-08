@@ -24,6 +24,18 @@ class BookSerializer(serializers.ModelSerializer):
             "updated_at",
         ]
 
+    def validate_title(self, value):
+        value = value.strip()
+        if not value:
+            raise serializers.ValidationError("Tên sách không được để trống.")
+        return value
+
+    def validate_author(self, value):
+        value = value.strip()
+        if not value:
+            raise serializers.ValidationError("Tên tác giả không được để trống.")
+        return value
+
     def validate_price(self, value):
         if value < 0:
             raise serializers.ValidationError(

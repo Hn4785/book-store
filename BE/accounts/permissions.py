@@ -18,3 +18,16 @@ class IsAdminRole(BasePermission):
             and user.is_active
             and getattr(user, "role", None) == "ADMIN"
         )
+
+class IsCustomerRole(BasePermission):
+    message = "Chỉ tài khoản khách hàng mới được sử dụng chức năng này."
+
+    def has_permission(self, request, view):
+        user = request.user
+
+        return bool(
+            user
+            and user.is_authenticated
+            and user.is_active
+            and getattr(user, "role", None) == "CUSTOMER"
+        )

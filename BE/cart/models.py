@@ -53,11 +53,10 @@ class CartItem(models.Model):
                 fields=["cart", "book"],
                 name="cart_item_unique_book",
             ),
-            #models.CheckConstraint(
-                #condition=models.Q(quantity__gte=1),
-                #name="cart_item_quantity_min_1",
-            #),
+            models.CheckConstraint(
+                condition=models.Q(quantity__gte=1),
+                name="cart_item_quantity_min_1",
+            ),
         ]
-
     def __str__(self):
         return f"{self.book.title} x {self.quantity}"

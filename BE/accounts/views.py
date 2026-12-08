@@ -4,7 +4,9 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework_simplejwt.tokens import RefreshToken
+from django.utils import timezone
 
+from .models import RevokedAccessToken
 from .serializers import LoginSerializer, RegisterSerializer
 
 
@@ -80,11 +82,19 @@ class MeView(APIView):
 
 
 class LogoutView(APIView):
-    """API kết thúc phiên làm việc phía client."""
+    """Thu hồi access token hiện tại."""
 
     permission_classes = [IsAuthenticated]
 
     def post(self, request):
-        # Với access token JWT, endpoint này không tự thu hồi token.
-        # Client cần xóa access token đang lưu sau khi nhận HTTP 204.
+        token = request.auth
+        if token:
+            RevokedAccessToken.objects.get_or_create(
+                jti=token.get("jti"),
+                defaults={
+                    "expires_at": timezone.datetime.fromtimestamp(
+                        token["exp"], tz=timezone.get_current_timezone()
+                    )
+                },
+            )
         return Response(status=status.HTTP_204_NO_CONTENT)
