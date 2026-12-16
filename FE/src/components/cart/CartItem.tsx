@@ -7,13 +7,13 @@ export function CartItem({ item, busy, onQuantity, onRemove }: { item: CartItemT
     <div className="cart-item-info">
     <strong>{item.book_title}</strong>
     <span className="muted">{item.book_author}</span>
-    <span>{formatVnd(item.book_price)}</span>
+    <span>{item.book_price}</span>
   </div>
-
+  
   <div className="quantity-control">
     <button
       aria-label="Giảm số lượng"
-      disabled={busy || item.quantity <= 1}
+      disabled={busy || item.quantity < 1}
       onClick={() => onQuantity(item.quantity - 1)}
     >
       <Minus size={14} />

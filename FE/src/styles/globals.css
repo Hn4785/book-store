@@ -163,13 +163,13 @@ tr:last-child td { border-bottom:0; }
   .header-actions { gap:8px; }
   .user-chip span { display:none; }
   .hero { min-height:unset; padding:26px 22px; margin-bottom:30px; }
-  .hero-illustration { display:none; }
+  .hero-illustration { display:block; }
   .book-cover { padding:8px 8px 0; }
   .cover-art { height:145px; }
   .book-card-body { padding:11px; }
   .book-card h3 { font-size:.92rem; }
   .book-card-actions .btn { padding:7px 8px; }
-  .book-detail { grid-template-columns: 600px 600px; padding:20px; gap:15px; }
+  .book-detail { grid-template-columns: 1fr; padding:20px; gap:15px; }
   .cover-art-large { height:250px; }
   .cart-items { padding:0 13px; }
   .cart-items-header .muted { display:none; }
