@@ -12,7 +12,7 @@ const TEST_ACCOUNTS = [
   {
     label: "Khách hàng kiểm thử",
     username: "nguyenvana01",
-    password: "nguyenvana",
+    password: "nguyenvana01",
   },
 ];
 
