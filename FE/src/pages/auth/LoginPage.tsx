@@ -7,7 +7,7 @@ const TEST_ACCOUNTS = [
   {
     label: "Admin kiểm thử",
     username: "admin",
-    password: "12345678",
+    password: "123456",
   },
   {
     label: "Khách hàng kiểm thử",
