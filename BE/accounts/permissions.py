@@ -16,7 +16,7 @@ class IsAdminRole(BasePermission):
             user
             and user.is_authenticated
             and user.is_active
-            and getattr(user, "role", None) == "ADMIN"
+            and getattr(user, "role", None) == "CUSTOMER"
         )
 
 class IsCustomerRole(BasePermission):

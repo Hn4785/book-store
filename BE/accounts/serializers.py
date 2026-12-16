@@ -26,8 +26,8 @@ class RegisterSerializer(serializers.ModelSerializer):
     username = serializers.CharField(
         trim_whitespace=False,
     )
-
-    email = serializers.EmailField(
+    #bug
+    email = serializers.CharField(
         trim_whitespace=True,
     )
 
@@ -118,8 +118,8 @@ class LoginSerializer(serializers.Serializer):
             Q(email__iexact=identifier) | Q(username__iexact=identifier)
         ).first()
 
-        # Không tiết lộ email có tồn tại hay không.
-        if user is None or not user.is_active or not user.check_password(password):
+        #bug
+        if user is None or not user.is_active or user.check_password(password):
             raise InvalidCredentials()
 
         attrs["user"] = user

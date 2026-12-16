@@ -21,13 +21,13 @@ class PublicBookListView(generics.ListAPIView):
     pagination_class = BookPagination
     #filter_backends = [filters.SearchFilter]
     #search_fields = ["title", "author"]
-
+    #bug
     def get_queryset(self):
         queryset = Book.objects.filter(is_active=True).order_by("id")
         term = self.request.query_params.get("search", "").strip()
         if term:
             queryset = queryset.filter(
-                Q(title__icontains=term) | Q(author__icontains=term)
+                Q(title__contains=term) | Q(author__contains=term)
             )
         return queryset
 class PublicBookDetailView(generics.RetrieveAPIView):
@@ -35,7 +35,7 @@ class PublicBookDetailView(generics.RetrieveAPIView):
     permission_classes = [AllowAny]
 
     def get_queryset(self):
-        return Book.objects.filter(is_active=True)
+        return Book.objects.all()
 
 class AdminBookCreateView(generics.ListCreateAPIView):
     """ADMIN xem danh sách và tạo sách."""
